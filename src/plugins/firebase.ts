@@ -5,6 +5,7 @@ import { initializeApp } from 'firebase/app';
 
 import { App } from 'vue';
 import { VueFire, VueFireAuth } from 'vuefire';
+import { getAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics';
 import { getDatabase } from 'firebase/database';
 
 // Your web app's Firebase configuration
@@ -22,6 +23,64 @@ const firebaseConfig = {
 // Initialize Firebase
 export const firebaseApp = initializeApp(firebaseConfig);
 
+let analyticsPromise: Promise<Analytics | null> | null = null;
+
+/**
+ * 初始化 Firebase Analytics (GA4)，安全檢查瀏覽器支援度與環境變數
+ */
+export const initAnalytics = (): Promise<Analytics | null> => {
+	if (analyticsPromise) return analyticsPromise;
+
+	analyticsPromise = (async () => {
+		// 僅在正式環境 (vite build) 啟用 Analytics，避免本地開發污染正式數據
+		if (
+			import.meta.env.DEV ||
+			typeof window === 'undefined' ||
+			!import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
+		) {
+			return null;
+		}
+		try {
+			if (await isSupported()) {
+				return getAnalytics(firebaseApp);
+			}
+		} catch (error) {
+			console.warn('Firebase Analytics init skipped:', error);
+		}
+		return null;
+	})();
+
+	return analyticsPromise;
+};
+
+/**
+ * 上報頁面瀏覽事件 (兼容 Vue Router Hash 模式)
+ */
+export const trackPageView = async (pagePath: string, pageTitle?: string): Promise<void> => {
+	const analytics = await initAnalytics();
+	if (!analytics) return;
+
+	const normalizedPath = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
+	logEvent(analytics, 'page_view', {
+		page_path: `/beBird/#${normalizedPath}`,
+		page_location: window.location.href,
+		page_title: pageTitle || document.title,
+	});
+};
+
+/**
+ * 上報自訂互動事件至 GA4
+ */
+export const trackEvent = async (
+	eventName: string,
+	eventParams?: Record<string, unknown>
+): Promise<void> => {
+	const analytics = await initAnalytics();
+	if (!analytics) return;
+
+	logEvent(analytics, eventName, eventParams);
+};
+
 export const setupFirebase = (app: App<Element>) => {
 	app.use(VueFire, {
 		// imported above but could also just be created here
@@ -31,6 +90,8 @@ export const setupFirebase = (app: App<Element>) => {
 			VueFireAuth(),
 		],
 	});
+
+	void initAnalytics();
 };
 
 // Initialize Realtime Database and get a reference to the service
