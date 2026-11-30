@@ -83,7 +83,7 @@ emailjs.interceptors.request.use(
 			service_id: import.meta.env.VITE_EMAILJS_SERVICE_ID,
 			template_id: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
 			user_id: import.meta.env.VITE_EMAILJS_USER_ID,
-			accessToken: import.meta.env.VITE_EMAILJS_ACCESS_TOKEN,
+			// accessToken: import.meta.env.VITE_EMAILJS_ACCESS_TOKEN,
 		};
 		return config;
 	},
