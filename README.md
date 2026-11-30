@@ -112,6 +112,12 @@ npm run build
 - `npm run lint`：執行 ESLint 自動修復程式碼規範
 - `npm run format`：使用 Prettier 格式化所有程式碼與樣式設定
 
+## 🚀 部署至 GitHub Pages (Deployment)
+
+將變更合併至 `master` 後，GitHub Actions 會自動安裝依賴、執行建置並部署至 GitHub Pages；也可以在 Actions 頁面手動執行 `Deploy to GitHub Pages` workflow。
+
+首次部署前，請在 GitHub repository 的 **Settings → Pages → Build and deployment** 將來源設為 **GitHub Actions**。另外，請在 **Settings → Secrets and variables → Actions → Repository secrets** 新增 `.env.example` 列出的變數名稱，並填入對應的實際值；範例檔中的值是空白的，實際值請取自本機 `.env.local` 或各服務的管理後台。這些 `VITE_*` 值會被編譯進前端程式，部署後可由瀏覽器讀取；請勿放入真正不能公開的憑證，並為可限制的 API key 設定來源網域及用量限制。
+
 ## 📡 資源與資料來源 (Attributions)
 
 本專案的順利運作仰賴以下優質的開源專案與第三方資料服務，特此致謝：
