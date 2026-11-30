@@ -26,13 +26,14 @@ export const firebaseApp = initializeApp(firebaseConfig);
 let analyticsPromise: Promise<Analytics | null> | null = null;
 
 /**
- * 初始化 Firebase Analytics (GA4)，安全檢查瀏覽器支援度與環境變數
+ * 初始化 Firebase Analytics (GA4)。
+ * 共用初始化 Promise，避免多個追蹤呼叫重複檢查支援度或建立實例。
  */
 export const initAnalytics = (): Promise<Analytics | null> => {
 	if (analyticsPromise) return analyticsPromise;
 
 	analyticsPromise = (async () => {
-		// 僅在正式環境 (vite build) 啟用 Analytics，避免本地開發污染正式數據
+		// 僅在正式環境且設定 Measurement ID 時啟用，避免開發流量進入正式報表。
 		if (
 			import.meta.env.DEV ||
 			typeof window === 'undefined' ||
@@ -54,7 +55,7 @@ export const initAnalytics = (): Promise<Analytics | null> => {
 };
 
 /**
- * 上報頁面瀏覽事件 (兼容 Vue Router Hash 模式)
+ * 上報 SPA 路由頁面瀏覽；Hash 模式下需將路由路徑放在 # 後的 page_path。
  */
 export const trackPageView = async (pagePath: string, pageTitle?: string): Promise<void> => {
 	const analytics = await initAnalytics();
@@ -69,7 +70,8 @@ export const trackPageView = async (pagePath: string, pageTitle?: string): Promi
 };
 
 /**
- * 上報自訂互動事件至 GA4
+ * 上報互動事件至 GA4；優先使用 GA4 建議事件名稱及其標準參數。
+ * 參數不可包含可識別個人身分的資料。
  */
 export const trackEvent = async (
 	eventName: string,
@@ -91,6 +93,7 @@ export const setupFirebase = (app: App<Element>) => {
 		],
 	});
 
+	// 預先啟動 Analytics；未支援或未設定時會由 initAnalytics 跳過。
 	void initAnalytics();
 };
 
