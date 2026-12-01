@@ -20,6 +20,7 @@
 				let messageScheduled = false;
 
 				const showLoadErrorMessage = () => {
+					document.documentElement.dataset.bebirdLoadFailed = 'true';
 					if (messageScheduled) return;
 					messageScheduled = true;
 
@@ -41,6 +42,19 @@
 					}
 
 					renderMessage();
+				};
+
+				const isAppScriptOrStyle = (resourceUrl) => {
+					if (!resourceUrl) return false;
+					try {
+						const parsedUrl = new URL(resourceUrl, window.location.href);
+						return (
+							parsedUrl.origin === window.location.origin &&
+							/\.(?:m?js|css)$/i.test(parsedUrl.pathname)
+						);
+					} catch {
+						return false;
+					}
 				};
 
 				const handleResourceFailure = (resourceUrl) => {
@@ -86,7 +100,7 @@
 
 						const resourceUrl =
 							target instanceof HTMLScriptElement ? target.src : target.href;
-						if (!/\.(?:m?js|css)(?:[?#]|$)/i.test(resourceUrl)) return;
+						if (!isAppScriptOrStyle(resourceUrl)) return;
 
 						handleResourceFailure(resourceUrl);
 					},

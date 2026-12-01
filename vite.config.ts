@@ -80,6 +80,9 @@ const vitePWAOptions: Partial<VitePWAOptions> = {
 				options: {
 					cacheName: 'html-cache',
 					networkTimeoutSeconds: 3,
+					fetchOptions: {
+						cache: 'no-cache',
+					},
 				},
 			},
 			{

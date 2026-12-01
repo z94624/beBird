@@ -22,7 +22,7 @@ async function bootstrap() {
 	const app = createApp(App);
 
 	// 掛載 Router
-	setupRouter(app);
+	const router = setupRouter(app);
 
 	// 掛載狀態管理
 	setupStore(app);
@@ -42,22 +42,31 @@ async function bootstrap() {
 	// 國家國旗套件
 	app.use(CountryFlag);
 
-	// Route 準備就緒後掛載 APP 實例
+	// Route 準備就緒後再掛載 APP 實例，確保初始動態路由 chunk 載入結果已確定
 	// https://router.vuejs.org/api/interfaces/router.html#isready
-	// await router.isReady();
-	app.mount('#app');
+	try {
+		await router.isReady();
+	} catch (error) {
+		console.error('Router failed to initialize:', error);
+	}
 
 	/**
 	 * 問題：修正 GitHub Pages 部署後首次載入空白
 	 * 方案：JS／CSS 載入失敗時最多自動重整一次，並提供失敗提示
-	 * 解決：重整已排程時保留旗標，讓重整後的頁面能判斷是否已重試。
+	 * 解決：若已排程重整或進入失敗提示狀態，則中止掛載並保留重試旗標，
+	 * 避免覆蓋錯誤提示或因提前清除旗標而造成無限重整迴圈。
 	 */
-	if (document.documentElement.dataset.bebirdReloadScheduled !== 'true') {
-		try {
-			sessionStorage.removeItem('bebird_reload_attempted');
-		} catch (error) {
-			console.error('Unable to clear the resource reload status:', error);
-		}
+	const { bebirdReloadScheduled, bebirdLoadFailed } = document.documentElement.dataset;
+	if (bebirdReloadScheduled === 'true' || bebirdLoadFailed === 'true') {
+		return;
+	}
+
+	app.mount('#app');
+
+	try {
+		sessionStorage.removeItem('bebird_reload_attempted');
+	} catch (error) {
+		console.error('Unable to clear the resource reload status:', error);
 	}
 }
 
