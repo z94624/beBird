@@ -6,9 +6,99 @@
 			content="width=device-width, initial-scale=1.0"
 			name="viewport"
 		/>
-		<meta name="google-site-verification" content="XRzYLv0hOfBb6AQwbHQ8a-VeICyJfoi2QljNvyDYZNE" />
+		<meta
+			content="XRzYLv0hOfBb6AQwbHQ8a-VeICyJfoi2QljNvyDYZNE"
+			name="google-site-verification"
+		/>
 
 		<title>beBird - 賞鳥世界走透透...</title>
+
+		<script>
+			(() => {
+				const reloadAttemptKey = 'bebird_reload_attempted';
+				let reloadScheduled = false;
+				let messageScheduled = false;
+
+				const showLoadErrorMessage = () => {
+					if (messageScheduled) return;
+					messageScheduled = true;
+
+					const renderMessage = () => {
+						const app = document.getElementById('app');
+						if (!app) return;
+
+						app.setAttribute('role', 'alert');
+						app.textContent = '網站資源載入失敗。請重新整理頁面或清除網站快取後再試。';
+						app.style.cssText =
+							'padding: 2rem; text-align: center; font-family: sans-serif;';
+					};
+
+					if (document.readyState === 'loading') {
+						document.addEventListener('DOMContentLoaded', renderMessage, {
+							once: true,
+						});
+						return;
+					}
+
+					renderMessage();
+				};
+
+				const handleResourceFailure = (resourceUrl) => {
+					if (reloadScheduled) return;
+					console.error('Failed to load a site resource:', resourceUrl);
+
+					let reloadAttempted;
+					try {
+						reloadAttempted = sessionStorage.getItem(reloadAttemptKey) === 'true';
+					} catch (error) {
+						console.error('Unable to check the resource reload status:', error);
+						showLoadErrorMessage();
+						return;
+					}
+
+					if (reloadAttempted) {
+						showLoadErrorMessage();
+						return;
+					}
+
+					try {
+						sessionStorage.setItem(reloadAttemptKey, 'true');
+					} catch (error) {
+						console.error('Unable to save the resource reload status:', error);
+						showLoadErrorMessage();
+						return;
+					}
+
+					reloadScheduled = true;
+					document.documentElement.dataset.bebirdReloadScheduled = 'true';
+					window.location.reload();
+				};
+
+				window.addEventListener(
+					'error',
+					(event) => {
+						const target = event.target;
+						if (!(
+							target instanceof HTMLScriptElement || target instanceof HTMLLinkElement
+						)) {
+							return;
+						}
+
+						const resourceUrl =
+							target instanceof HTMLScriptElement ? target.src : target.href;
+						if (!/\.(?:m?js|css)(?:[?#]|$)/i.test(resourceUrl)) return;
+
+						handleResourceFailure(resourceUrl);
+					},
+					true
+				);
+
+				window.addEventListener('vite:preloadError', (event) => {
+					event.preventDefault();
+					handleResourceFailure('vite:preloadError');
+				});
+			})();
+		</script>
 
 		<link
 			href="/favicon.ico"

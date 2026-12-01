@@ -46,6 +46,19 @@ async function bootstrap() {
 	// https://router.vuejs.org/api/interfaces/router.html#isready
 	// await router.isReady();
 	app.mount('#app');
+
+	/**
+	 * 問題：修正 GitHub Pages 部署後首次載入空白
+	 * 方案：JS／CSS 載入失敗時最多自動重整一次，並提供失敗提示
+	 * 解決：重整已排程時保留旗標，讓重整後的頁面能判斷是否已重試。
+	 */
+	if (document.documentElement.dataset.bebirdReloadScheduled !== 'true') {
+		try {
+			sessionStorage.removeItem('bebird_reload_attempted');
+		} catch (error) {
+			console.error('Unable to clear the resource reload status:', error);
+		}
+	}
 }
 
 void bootstrap();

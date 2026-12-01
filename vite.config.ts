@@ -68,9 +68,20 @@ const vitePWAOptions: Partial<VitePWAOptions> = {
 		],
 	},
 	workbox: {
-		// this would disable precache
-		globIgnores: ['**/*.js', '**/*.ts'],
+		// Use a runtime cache for HTML so navigation requests are network-first.
+		navigateFallback: undefined,
+		skipWaiting: true,
+		clientsClaim: true,
+		globIgnores: ['**/*.map', '**/index.html'],
 		runtimeCaching: [
+			{
+				urlPattern: ({ request }) => request.mode === 'navigate',
+				handler: 'NetworkFirst',
+				options: {
+					cacheName: 'html-cache',
+					networkTimeoutSeconds: 3,
+				},
+			},
 			{
 				urlPattern: /(.*?)\.(ttf|woff|woff2)/,
 				/* https://developer.chrome.com/docs/workbox/caching-strategies-overview/#cache-first-falling-back-to-network */
@@ -102,7 +113,7 @@ const vitePWAOptions: Partial<VitePWAOptions> = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-	base: '/beBird',
+	base: '/beBird/',
 	resolve: {
 		alias: [
 			{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
@@ -155,11 +166,6 @@ export default defineConfig({
 					axios: [
 						// default imports
 						['default', 'axios'], // import { default as axios } from 'axios',
-					],
-					'[package-name]': [
-						'[import-names]',
-						// alias
-						['[from]', '[alias]'],
 					],
 				},
 				// example type import
