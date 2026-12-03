@@ -1,4 +1,4 @@
-import { getFormattedDateTimeNow } from '@/utils/common';
+import { formatTaipeiDateTime } from '@/utils/date';
 
 export class FirebaseBebirdVisitorsStatistics {
 	constructor(data?: FirebaseBebirdVisitorsStatistics) {
@@ -19,10 +19,10 @@ export class FirebaseBebirdVisitorsStatistics {
 export class VisitorsStatisticsInfo {
 	constructor(data?: VisitorsStatisticsInfo) {
 		if (!data) return;
-		const { updatedTime = getFormattedDateTimeNow(), visitorNumber = 0 } = data;
+		const { updatedTime = formatTaipeiDateTime(), visitorNumber = 0 } = data;
 		this.updatedTime = updatedTime;
 		this.visitorNumber = visitorNumber;
 	}
-	updatedTime: string = getFormattedDateTimeNow(); // 更新時間
+	updatedTime: string = formatTaipeiDateTime(); // 更新時間
 	visitorNumber: number = 0; // 人次
 }
