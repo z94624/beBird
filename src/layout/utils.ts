@@ -59,6 +59,19 @@ export const versionList: {
 	perfs?: string[]; // 優化；perf
 }[] = [
 	{
+		version: '1.2.8',
+		releaseDate: '2026/12/03',
+		fixes: [
+			'Fixed an issue where the daily visitor count (todayNumber) occasionally reset unexpectedly due to client timezone differences, missing dayjs custom parse format, and day-of-month-only date comparisons.',
+			'Fixed concurrent update race conditions and stale overwrites on todayNumber and totalNumber by migrating to Firebase Realtime Database runTransaction() with .info/serverTimeOffset synchronization.',
+			'Restored and fixed the daily visitorSignIn cookie (expiring at the next Asia/Taipei midnight) so each visitor is counted once per day.',
+		],
+		perfs: [
+			'Standardized all visitor statistics timestamps and daily reset boundaries to Asia/Taipei (UTC+8).',
+			'Decoupled visit recording from VisitorsBillboard mounting and moved it to App.vue via useVisitorsStatisticsStore().recordVisit(), ensuring both desktop and mobile visitors are counted accurately on page load.',
+		],
+	},
+	{
 		version: '1.2.7',
 		releaseDate: '2026/11/09',
 		features: [
