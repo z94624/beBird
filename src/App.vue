@@ -17,7 +17,7 @@
 </template>
 
 <script lang="ts" setup>
-	import { watchEffect } from 'vue';
+	import { onMounted, watchEffect } from 'vue';
 	import { useRoute } from 'vue-router';
 	import { useI18n } from 'vue-i18n';
 	import Layout from '@/layout/Layout.vue';
@@ -26,11 +26,13 @@
 
 	import { usePlatform } from '@/hooks/platform';
 	import { useBackExit } from '@/hooks/useBackExit';
+	import { useVisitorsStatisticsStore } from '@/store/modules/firebase';
 	import { checkIsInChristmasSeason } from './utils/date';
 
 	const route = useRoute();
 	const { t } = useI18n();
 	const { isMobile } = usePlatform();
+	const visitorsStatisticsStore = useVisitorsStatisticsStore();
 	// 再按一次返回鍵離開本系統 Press back again to exit
 	useBackExit();
 
@@ -48,6 +50,11 @@
 		} else {
 			document.title = t('router.home');
 		}
+	});
+
+	onMounted(() => {
+		// 桌機版與手機版訪客皆在進站時準確計數一次
+		void visitorsStatisticsStore.recordVisit();
 	});
 </script>
 

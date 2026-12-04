@@ -74,4 +74,5 @@ export const setupRouter = (app: App<Element>) => {
 	app.use(router);
 	// 創建 Router Guards
 	createRouterGuards(router);
+	return router;
 };
