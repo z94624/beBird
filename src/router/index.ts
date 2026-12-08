@@ -45,7 +45,7 @@ const routes: RouteRecordRaw[] = [
 		path: '/routine-route-map',
 		name: 'RoutineRoute',
 		meta: { titleKey: 'routineRoute' },
-		component: () => import('@/views/Home.vue'),
+		component: () => import('@/views/RoutineRoute.vue'),
 	},
 	{
 		path: '/contact-us',

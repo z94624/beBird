@@ -29,11 +29,11 @@ export const menuList: {
 	// 	icon: 'o_location_on',
 	// 	to: '/bird-composition-map',
 	// },
-	// {
-	// 	name: 'routineRoute',
-	// 	icon: 'o_route',
-	// 	to: '/routine-route-map',
-	// },
+	{
+		name: 'routineRoute',
+		icon: 'o_route',
+		to: '/routine-route-map',
+	},
 	{
 		name: 'contactUs',
 		icon: 'o_alternate_email',
