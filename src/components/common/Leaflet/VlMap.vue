@@ -175,13 +175,15 @@
 					</l-icon>
 				</l-marker>
 
-				<slot
-					v-if="markersNumber <= 100"
-					name="markers"
-				></slot>
-				<l-marker-cluster-group v-else>
-					<slot name="markers"></slot>
-				</l-marker-cluster-group>
+				<template v-if="markersNumber">
+					<slot
+						v-if="markersNumber <= 100"
+						name="markers"
+					></slot>
+					<l-marker-cluster-group v-else>
+						<slot name="markers"></slot>
+					</l-marker-cluster-group>
+				</template>
 			</l-map>
 		</div>
 	</div>
@@ -231,7 +233,7 @@
 
 	// 定義組件接收屬性
 	const props = defineProps<{
-		markersNumber: number; // 外部傳入的標記總數
+		markersNumber?: number; // 外部傳入的標記總數
 	}>();
 
 	const attrs = useAttrs();

@@ -218,7 +218,7 @@
 	const onUpdateCountry = (val: string) => {
 		country.value = val;
 		// 調整地圖縮放
-		mapRef.value.updateZoom(4);
+		mapRef.value.updateZoom(5);
 	};
 
 	/**
